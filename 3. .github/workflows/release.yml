@@ -1,0 +1,45 @@
+name: Verificar publicación y crear release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-production
+  cancel-in-progress: true
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Obtener el commit exacto
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Validar y preparar el HTML
+        run: node scripts/build.mjs
+      - name: Esperar y verificar la publicación de Cloudflare
+        run: node scripts/wait-for-deployment.mjs
+      - name: Crear ZIP y release del commit publicado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(date -u +%Y.%m.%d)-${GITHUB_RUN_NUMBER}"
+          zip -q -r landing-html.zip dist
+          printf 'Commit publicado y verificado: %s\n\nSitio: https://roti-1820.morsa.win/\n\nEl ZIP incluye los archivos estáticos preparados para esta versión.\n' "$GITHUB_SHA" > release-notes.md
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "La release $tag ya existe; se conserva."
+          else
+            gh release create "$tag" landing-html.zip --target "$GITHUB_SHA" --title "Derecho al Mate $tag" --notes-file release-notes.md
+          fi
