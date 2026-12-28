@@ -1,0 +1,17 @@
+{
+  "name": "landing-roti1820",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "deploy": "wrangler deploy --config wrangler.json",
+    "dev": "wrangler dev --config wrangler.json"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}
