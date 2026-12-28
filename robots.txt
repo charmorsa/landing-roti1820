@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://roti-1820.morsa.win/sitemap.xml
