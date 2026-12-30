@@ -41,5 +41,5 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "La release $tag ya existe; se conserva."
           else
-            gh release create "$tag" landing-html.zip --target "$GITHUB_SHA" --title "Derecho al Mate $tag" --notes-file release-notes.md
+            gh release create "$tag" landing-html.zip --target "$GITHUB_SHA" --title "Rotiseria 1820 $tag" --notes-file release-notes.md
           fi
